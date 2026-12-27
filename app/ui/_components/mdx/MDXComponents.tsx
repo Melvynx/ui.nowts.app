@@ -23,6 +23,7 @@ import { FormManagementExamples } from "../examples/form-management-examples";
 import { NextTopLoaderExamples } from "../examples/next-top-loader-examples";
 import { ServerToastExamples } from "../examples/server-toast-examples";
 import { SubmitButtonExamples } from "../examples/submit-button-examples";
+import { TanstackFormExamples } from "../examples/tanstack-form-examples";
 import { UseDebounceFnExamples } from "../examples/use-debounce-fn-examples";
 import { UseIsClientExamples } from "../examples/use-is-client-examples";
 import { UseWarnIfUnsavedChangesExamples } from "../examples/use-warn-if-unsaved-changes-examples";
@@ -59,6 +60,7 @@ const components: MDXComponents = {
   BetterAuthSignInExamples: ({ ...props }) => (
     <BetterAuthSignInExamples {...props} />
   ),
+  TanstackFormExamples: ({ ...props }) => <TanstackFormExamples {...props} />,
 
   CommandBlock: ({
     children,

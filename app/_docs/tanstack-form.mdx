@@ -1,0 +1,1114 @@
+---
+title: "TanStack Form"
+description: "A complete form management solution using TanStack Form with Zod validation, supporting all input types including arrays and nested objects."
+slug: "tanstack-form"
+type: "component"
+externalDocs: "https://tanstack.com/form/latest/docs/overview"
+---
+
+The **TanStack Form** component provides a type-safe form management solution with Zod schema validation. It includes helpers for all input types and advanced features like array fields and nested objects.
+
+<Tabs defaultValue="preview">
+
+<div className="flex items-center justify-between border-b dark:border-neutral-800/60 border-neutral-300/50 pr-3">
+
+<TabsList>
+  <TabsTrigger value="preview">Preview</TabsTrigger>
+  <TabsTrigger value="code">Code</TabsTrigger>
+</TabsList>
+
+<CopyCode
+	code={`import {
+  Form,
+  FormField,
+  FormItem,
+  FormLabel,
+  FormMessage,
+  getInputFieldProps,
+  useForm,
+} from "@/components/ui/tanstack-form";
+import { z } from "zod";
+
+const schema = z.object({
+  email: z.string().email("Please enter a valid email"),
+});
+
+export function MyForm() {
+  const form = useForm({
+    schema,
+    defaultValues: { email: "" },
+    onSubmit: async (values) => console.log(values),
+  });
+
+  return (
+    <Form form={form}>
+      <FormField form={form} name="email">
+        {(field) => (
+          <FormItem field={field} form={form}>
+            <FormLabel>Email</FormLabel>
+            <Input {...getInputFieldProps(field)} />
+            <FormMessage />
+          </FormItem>
+        )}
+      </FormField>
+      <Button type="submit">Submit</Button>
+    </Form>
+  );
+}`}
+mode="text"
+/>
+
+</div>
+
+<TabsContent value="preview">
+
+<ComponentView className="h-[500px] flex items-center justify-center">
+
+<TanstackFormExamples />
+
+</ComponentView>
+
+</TabsContent>
+
+<TabsContent value="code">
+
+<CodeBlock className="h-[500px]" contentClassName="h-full">
+
+```tsx
+const newsletterSchema = z.object({
+  name: z.string().min(2, "Name must be at least 2 characters"),
+  email: z.string().email("Please enter a valid email address"),
+  consent: z.boolean().refine((val) => val === true, "You must accept the terms"),
+});
+
+export function TanstackFormExamples() {
+  const form = useForm({
+    schema: newsletterSchema,
+    defaultValues: { name: "", email: "", consent: false },
+    onSubmit: async (values) => {
+      await new Promise((resolve) => setTimeout(resolve, 1000));
+      toast.success("Form submitted!", { description: `Welcome, ${values.name}!` });
+    },
+  });
+
+  return (
+    <Form form={form}>
+      <FormField form={form} name="name">
+        {(field) => (
+          <FormItem field={field} form={form}>
+            <FormLabel>Name</FormLabel>
+            <Input {...getInputFieldProps(field)} />
+            <FormMessage />
+          </FormItem>
+        )}
+      </FormField>
+      <Button type="submit">Submit</Button>
+    </Form>
+  );
+}
+```
+
+</CodeBlock>
+
+</TabsContent>
+
+</Tabs>
+
+## About
+
+The **TanStack Form** component is a complete form management solution built on top of TanStack Form with Zod schema validation, providing type-safe forms with automatic field validation and error handling.
+
+### Features
+
+- ✅ **Full TypeScript support**: Type-safe form data with automatic inference from Zod schemas
+- ✅ **Zod validation**: Schema-based validation with custom error messages
+- ✅ **All input types**: Input, Textarea, Select, Checkbox, RadioGroup, Switch
+- ✅ **Array fields**: Dynamic arrays with add/remove functionality
+- ✅ **Nested objects**: Deep object paths with type-safe field names
+- ✅ **Field helpers**: Pre-built helpers for all input types
+- ✅ **Validation modes**: onBlur, onChange, or onSubmit validation
+- ✅ **Form state**: Access to submitting, valid, dirty states
+
+## Installation
+
+<div className="space-y-4">
+
+### 1. Install the component
+
+<CommandBlock
+  npmCommand="npx shadcn@latest add https://ui.nowts.app/r/tanstack-form.json"
+  pnpmCommand="pnpm dlx shadcn@latest add https://ui.nowts.app/r/tanstack-form.json"
+  yarnCommand="npx shadcn@latest add https://ui.nowts.app/r/tanstack-form.json"
+  bunCommand="bunx --bun shadcn@latest add https://ui.nowts.app/r/tanstack-form.json"
+/>
+
+### 2. Install required shadcn/ui components
+
+You'll need to install the UI components you want to use:
+
+<CodeBlock contentClassName="h-fit">
+
+```bash
+npx shadcn@latest add input button label
+npx shadcn@latest add textarea select checkbox radio-group switch
+```
+
+</CodeBlock>
+
+</div>
+
+## Usage
+
+### Basic form with Input
+
+<CodeBlock contentClassName="h-fit" fileName="components/BasicForm.tsx">
+
+```tsx
+"use client";
+
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import {
+  Form,
+  FormField,
+  FormItem,
+  FormLabel,
+  FormMessage,
+  getInputFieldProps,
+  useForm,
+} from "@/components/ui/tanstack-form";
+import { z } from "zod";
+
+const schema = z.object({
+  email: z.string().email("Please enter a valid email address"),
+  name: z.string().min(2, "Name must be at least 2 characters"),
+});
+
+export function BasicForm() {
+  const form = useForm({
+    schema,
+    defaultValues: {
+      email: "",
+      name: "",
+    },
+    onSubmit: async (values) => {
+      console.log(values);
+    },
+  });
+
+  return (
+    <Form form={form} className="space-y-4">
+      <FormField form={form} name="name">
+        {(field) => (
+          <FormItem field={field} form={form}>
+            <FormLabel>Name</FormLabel>
+            <Input {...getInputFieldProps(field)} placeholder="John Doe" />
+            <FormMessage />
+          </FormItem>
+        )}
+      </FormField>
+
+      <FormField form={form} name="email">
+        {(field) => (
+          <FormItem field={field} form={form}>
+            <FormLabel>Email</FormLabel>
+            <Input {...getInputFieldProps(field)} type="email" placeholder="john@example.com" />
+            <FormMessage />
+          </FormItem>
+        )}
+      </FormField>
+
+      <Button type="submit" disabled={form.state.isSubmitting}>
+        {form.state.isSubmitting ? "Submitting..." : "Submit"}
+      </Button>
+    </Form>
+  );
+}
+```
+
+</CodeBlock>
+
+### Textarea field
+
+<CodeBlock contentClassName="h-fit" fileName="components/TextareaForm.tsx">
+
+```tsx
+import { Textarea } from "@/components/ui/textarea";
+import {
+  FormDescription,
+  FormField,
+  FormItem,
+  FormLabel,
+  FormMessage,
+  getTextareaFieldProps,
+} from "@/components/ui/tanstack-form";
+
+const schema = z.object({
+  bio: z
+    .string()
+    .min(10, "Bio must be at least 10 characters")
+    .max(500, "Bio must be at most 500 characters"),
+});
+
+// Inside your form:
+<FormField form={form} name="bio">
+  {(field) => (
+    <FormItem field={field} form={form}>
+      <FormLabel>Bio</FormLabel>
+      <Textarea
+        {...getTextareaFieldProps(field)}
+        placeholder="Tell us about yourself..."
+        rows={4}
+      />
+      <FormDescription>
+        A brief description about yourself (10-500 characters)
+      </FormDescription>
+      <FormMessage />
+    </FormItem>
+  )}
+</FormField>
+```
+
+</CodeBlock>
+
+### Select field
+
+<CodeBlock contentClassName="h-fit" fileName="components/SelectForm.tsx">
+
+```tsx
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import {
+  FormField,
+  FormItem,
+  FormLabel,
+  FormMessage,
+  getSelectFieldProps,
+} from "@/components/ui/tanstack-form";
+
+const UserRole = {
+  DEVELOPER: "developer",
+  DESIGNER: "designer",
+  MANAGER: "manager",
+} as const;
+
+const schema = z.object({
+  role: z.string().min(1, "Please select a role"),
+});
+
+// Inside your form:
+<FormField form={form} name="role">
+  {(field) => (
+    <FormItem field={field} form={form}>
+      <FormLabel>Role</FormLabel>
+      <Select {...getSelectFieldProps(field)}>
+        <SelectTrigger>
+          <SelectValue placeholder="Select your role" />
+        </SelectTrigger>
+        <SelectContent>
+          <SelectItem value={UserRole.DEVELOPER}>Developer</SelectItem>
+          <SelectItem value={UserRole.DESIGNER}>Designer</SelectItem>
+          <SelectItem value={UserRole.MANAGER}>Manager</SelectItem>
+        </SelectContent>
+      </Select>
+      <FormMessage />
+    </FormItem>
+  )}
+</FormField>
+```
+
+</CodeBlock>
+
+### Checkbox field
+
+<CodeBlock contentClassName="h-fit" fileName="components/CheckboxForm.tsx">
+
+```tsx
+import { Checkbox } from "@/components/ui/checkbox";
+import {
+  FormField,
+  FormItem,
+  FormLabel,
+  FormMessage,
+  getCheckboxFieldProps,
+} from "@/components/ui/tanstack-form";
+
+const schema = z.object({
+  consent: z
+    .boolean()
+    .refine((val) => val === true, "You must accept the terms to continue"),
+});
+
+// Inside your form:
+<FormField form={form} name="consent">
+  {(field) => (
+    <FormItem field={field} form={form}>
+      <div className="flex items-start gap-2">
+        <Checkbox
+          {...getCheckboxFieldProps(field)}
+          id="consent-checkbox"
+          className="mt-1"
+        />
+        <div className="flex flex-col gap-1">
+          <FormLabel htmlFor="consent-checkbox" className="font-normal">
+            I agree to receive marketing emails and accept the terms and conditions
+          </FormLabel>
+          <FormMessage />
+        </div>
+      </div>
+    </FormItem>
+  )}
+</FormField>
+```
+
+</CodeBlock>
+
+### RadioGroup field
+
+<CodeBlock contentClassName="h-fit" fileName="components/RadioGroupForm.tsx">
+
+```tsx
+import { Label } from "@/components/ui/label";
+import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
+import {
+  FormField,
+  FormItem,
+  FormLabel,
+  FormMessage,
+  getRadioGroupFieldProps,
+} from "@/components/ui/tanstack-form";
+
+const ContactMethod = {
+  EMAIL: "email",
+  PHONE: "phone",
+  SLACK: "slack",
+} as const;
+
+const schema = z.object({
+  preferredContact: z.string().min(1, "Please select a contact method"),
+});
+
+// Inside your form:
+<FormField form={form} name="preferredContact">
+  {(field) => (
+    <FormItem field={field} form={form}>
+      <FormLabel>Preferred Contact Method</FormLabel>
+      <RadioGroup {...getRadioGroupFieldProps(field)}>
+        <div className="flex items-center space-x-2">
+          <RadioGroupItem value={ContactMethod.EMAIL} id="contact-email" />
+          <Label htmlFor="contact-email" className="font-normal">
+            Email
+          </Label>
+        </div>
+        <div className="flex items-center space-x-2">
+          <RadioGroupItem value={ContactMethod.PHONE} id="contact-phone" />
+          <Label htmlFor="contact-phone" className="font-normal">
+            Phone
+          </Label>
+        </div>
+        <div className="flex items-center space-x-2">
+          <RadioGroupItem value={ContactMethod.SLACK} id="contact-slack" />
+          <Label htmlFor="contact-slack" className="font-normal">
+            Slack
+          </Label>
+        </div>
+      </RadioGroup>
+      <FormMessage />
+    </FormItem>
+  )}
+</FormField>
+```
+
+</CodeBlock>
+
+### Switch field
+
+<CodeBlock contentClassName="h-fit" fileName="components/SwitchForm.tsx">
+
+```tsx
+import { Switch } from "@/components/ui/switch";
+import {
+  FormField,
+  FormItem,
+  FormLabel,
+  FormDescription,
+  getSwitchFieldProps,
+} from "@/components/ui/tanstack-form";
+
+const schema = z.object({
+  notifications: z.boolean(),
+});
+
+// Inside your form:
+<FormField form={form} name="notifications">
+  {(field) => (
+    <FormItem field={field} form={form}>
+      <div className="flex items-center justify-between">
+        <div className="space-y-0.5">
+          <FormLabel>Notifications</FormLabel>
+          <FormDescription>
+            Receive notifications about updates
+          </FormDescription>
+        </div>
+        <Switch {...getSwitchFieldProps(field)} />
+      </div>
+    </FormItem>
+  )}
+</FormField>
+```
+
+</CodeBlock>
+
+## Advanced Usage
+
+### Array fields
+
+TanStack Form supports dynamic array fields with full type safety:
+
+<CodeBlock contentClassName="h-fit" fileName="components/ArrayForm.tsx">
+
+```tsx
+"use client";
+
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import {
+  Form,
+  FormField,
+  FormItem,
+  FormLabel,
+  FormMessage,
+  getInputFieldProps,
+  useForm,
+} from "@/components/ui/tanstack-form";
+import { PlusIcon, XIcon } from "lucide-react";
+import { z } from "zod";
+
+const teamSchema = z.object({
+  teamName: z.string().min(2, "Team name must be at least 2 characters"),
+  users: z
+    .array(
+      z.object({
+        email: z.string().email("Please enter a valid email address"),
+      })
+    )
+    .min(1, "You must add at least one user")
+    .max(10, "Maximum 10 users allowed"),
+});
+
+export function ArrayForm() {
+  const form = useForm({
+    schema: teamSchema,
+    defaultValues: {
+      teamName: "",
+      users: [{ email: "" }],
+    },
+    onSubmit: async (values) => {
+      console.log(values);
+    },
+  });
+
+  return (
+    <Form form={form} className="space-y-6">
+      {/* Team Name */}
+      <FormField form={form} name="teamName">
+        {(field) => (
+          <FormItem field={field} form={form}>
+            <FormLabel>Team Name</FormLabel>
+            <Input {...getInputFieldProps(field)} placeholder="Engineering Team" />
+            <FormMessage />
+          </FormItem>
+        )}
+      </FormField>
+
+      {/* Users Array */}
+      <FormField form={form} name="users" mode="array">
+        {(usersField) => (
+          <div className="space-y-4">
+            <div className="flex items-center justify-between">
+              <div>
+                <h3 className="text-sm font-medium">Team Members</h3>
+                <p className="text-muted-foreground text-sm">
+                  Add email addresses for team members (1-10 users)
+                </p>
+              </div>
+              <Button
+                type="button"
+                size="sm"
+                variant="outline"
+                onClick={() => usersField.pushValue?.({ email: "" })}
+                disabled={usersField.state.value.length >= 10}
+              >
+                <PlusIcon className="size-4 mr-2" />
+                Add User
+              </Button>
+            </div>
+
+            <div className="space-y-2">
+              {usersField.state.value.map((_, index) => (
+                <FormField key={index} form={form} name={`users[${index}].email`}>
+                  {(field) => (
+                    <div className="flex items-start gap-2">
+                      <div className="flex-1">
+                        <Input
+                          {...getInputFieldProps(field)}
+                          type="email"
+                          placeholder="user@example.com"
+                        />
+                        {field.state.meta.isTouched &&
+                          form.state.submissionAttempts > 0 &&
+                          field.state.meta.errors.length > 0 && (
+                            <p className="text-destructive mt-1 text-sm">
+                              {typeof field.state.meta.errors[0] === "string"
+                                ? field.state.meta.errors[0]
+                                : field.state.meta.errors[0]?.message}
+                            </p>
+                          )}
+                      </div>
+                      <Button
+                        type="button"
+                        size="icon"
+                        variant="ghost"
+                        onClick={() => usersField.removeValue?.(index)}
+                        disabled={usersField.state.value.length === 1}
+                      >
+                        <XIcon className="size-4" />
+                      </Button>
+                    </div>
+                  )}
+                </FormField>
+              ))}
+            </div>
+
+            {/* Array-level validation errors */}
+            {usersField.state.meta.isTouched &&
+              form.state.submissionAttempts > 0 &&
+              usersField.state.meta.errors.length > 0 && (
+                <p className="text-destructive text-sm">
+                  {typeof usersField.state.meta.errors[0] === "string"
+                    ? usersField.state.meta.errors[0]
+                    : usersField.state.meta.errors[0]?.message}
+                </p>
+              )}
+          </div>
+        )}
+      </FormField>
+
+      <Button type="submit" disabled={form.state.isSubmitting}>
+        {form.state.isSubmitting ? "Creating..." : "Create Team"}
+      </Button>
+    </Form>
+  );
+}
+```
+
+</CodeBlock>
+
+### Nested objects
+
+TanStack Form supports deeply nested object paths with full type safety:
+
+<CodeBlock contentClassName="h-fit" fileName="components/NestedForm.tsx">
+
+```tsx
+const schema = z.object({
+  user: z.object({
+    profile: z.object({
+      firstName: z.string().min(2),
+      lastName: z.string().min(2),
+    }),
+    contact: z.object({
+      email: z.string().email(),
+      phone: z.string().min(10),
+    }),
+  }),
+});
+
+export function NestedForm() {
+  const form = useForm({
+    schema,
+    defaultValues: {
+      user: {
+        profile: { firstName: "", lastName: "" },
+        contact: { email: "", phone: "" },
+      },
+    },
+    onSubmit: async (values) => console.log(values),
+  });
+
+  return (
+    <Form form={form} className="space-y-4">
+      {/* Type-safe nested paths */}
+      <FormField form={form} name="user.profile.firstName">
+        {(field) => (
+          <FormItem field={field} form={form}>
+            <FormLabel>First Name</FormLabel>
+            <Input {...getInputFieldProps(field)} />
+            <FormMessage />
+          </FormItem>
+        )}
+      </FormField>
+
+      <FormField form={form} name="user.profile.lastName">
+        {(field) => (
+          <FormItem field={field} form={form}>
+            <FormLabel>Last Name</FormLabel>
+            <Input {...getInputFieldProps(field)} />
+            <FormMessage />
+          </FormItem>
+        )}
+      </FormField>
+
+      <FormField form={form} name="user.contact.email">
+        {(field) => (
+          <FormItem field={field} form={form}>
+            <FormLabel>Email</FormLabel>
+            <Input {...getInputFieldProps(field)} type="email" />
+            <FormMessage />
+          </FormItem>
+        )}
+      </FormField>
+
+      <Button type="submit">Submit</Button>
+    </Form>
+  );
+}
+```
+
+</CodeBlock>
+
+### Complex nested arrays
+
+Combining arrays with nested objects:
+
+<CodeBlock contentClassName="h-fit" fileName="components/ComplexNestedForm.tsx">
+
+```tsx
+const schema = z.object({
+  company: z.object({
+    name: z.string().min(2),
+    departments: z.array(
+      z.object({
+        name: z.string().min(2),
+        employees: z.array(
+          z.object({
+            email: z.string().email(),
+            role: z.string().min(2),
+          })
+        ),
+      })
+    ),
+  }),
+});
+
+export function ComplexNestedForm() {
+  const form = useForm({
+    schema,
+    defaultValues: {
+      company: {
+        name: "",
+        departments: [
+          {
+            name: "",
+            employees: [{ email: "", role: "" }],
+          },
+        ],
+      },
+    },
+    onSubmit: async (values) => console.log(values),
+  });
+
+  return (
+    <Form form={form} className="space-y-6">
+      <FormField form={form} name="company.name">
+        {(field) => (
+          <FormItem field={field} form={form}>
+            <FormLabel>Company Name</FormLabel>
+            <Input {...getInputFieldProps(field)} />
+            <FormMessage />
+          </FormItem>
+        )}
+      </FormField>
+
+      {/* Departments array */}
+      <FormField form={form} name="company.departments" mode="array">
+        {(departmentsField) => (
+          <div className="space-y-4">
+            <div className="flex items-center justify-between">
+              <h3 className="text-sm font-medium">Departments</h3>
+              <Button
+                type="button"
+                size="sm"
+                variant="outline"
+                onClick={() =>
+                  departmentsField.pushValue?.({
+                    name: "",
+                    employees: [{ email: "", role: "" }],
+                  })
+                }
+              >
+                Add Department
+              </Button>
+            </div>
+
+            {departmentsField.state.value.map((_, deptIndex) => (
+              <div key={deptIndex} className="border rounded-lg p-4 space-y-4">
+                <FormField form={form} name={`company.departments[${deptIndex}].name`}>
+                  {(field) => (
+                    <FormItem field={field} form={form}>
+                      <FormLabel>Department Name</FormLabel>
+                      <Input {...getInputFieldProps(field)} />
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                </FormField>
+
+                {/* Employees array within department */}
+                <FormField
+                  form={form}
+                  name={`company.departments[${deptIndex}].employees`}
+                  mode="array"
+                >
+                  {(employeesField) => (
+                    <div className="space-y-2">
+                      <div className="flex items-center justify-between">
+                        <h4 className="text-sm font-medium">Employees</h4>
+                        <Button
+                          type="button"
+                          size="sm"
+                          variant="outline"
+                          onClick={() =>
+                            employeesField.pushValue?.({ email: "", role: "" })
+                          }
+                        >
+                          Add Employee
+                        </Button>
+                      </div>
+
+                      {employeesField.state.value.map((_, empIndex) => (
+                        <div key={empIndex} className="flex gap-2">
+                          <FormField
+                            form={form}
+                            name={`company.departments[${deptIndex}].employees[${empIndex}].email`}
+                          >
+                            {(field) => (
+                              <div className="flex-1">
+                                <Input
+                                  {...getInputFieldProps(field)}
+                                  type="email"
+                                  placeholder="email"
+                                />
+                              </div>
+                            )}
+                          </FormField>
+
+                          <FormField
+                            form={form}
+                            name={`company.departments[${deptIndex}].employees[${empIndex}].role`}
+                          >
+                            {(field) => (
+                              <div className="flex-1">
+                                <Input
+                                  {...getInputFieldProps(field)}
+                                  placeholder="role"
+                                />
+                              </div>
+                            )}
+                          </FormField>
+
+                          <Button
+                            type="button"
+                            size="icon"
+                            variant="ghost"
+                            onClick={() => employeesField.removeValue?.(empIndex)}
+                          >
+                            <XIcon className="size-4" />
+                          </Button>
+                        </div>
+                      ))}
+                    </div>
+                  )}
+                </FormField>
+              </div>
+            ))}
+          </div>
+        )}
+      </FormField>
+
+      <Button type="submit">Submit</Button>
+    </Form>
+  );
+}
+```
+
+</CodeBlock>
+
+## API Reference
+
+### useForm
+
+Create a form instance with Zod validation:
+
+```tsx
+function useForm<TSchema extends z.ZodType>({
+  schema: TSchema;
+  defaultValues: z.infer<TSchema>;
+  onSubmit: (values: z.infer<TSchema>) => void | Promise<void>;
+  validationMode?: "onChange" | "onBlur" | "onSubmit";
+}): FormApi<z.infer<TSchema>>
+```
+
+| Parameter        | Type                                           | Description                    | Default    |
+| ---------------- | ---------------------------------------------- | ------------------------------ | ---------- |
+| `schema`         | `z.ZodType`                                    | Zod schema for validation      | -          |
+| `defaultValues`  | `z.infer<TSchema>`                             | Initial form values            | -          |
+| `onSubmit`       | `(values) => void \| Promise<void>`            | Form submission handler        | -          |
+| `validationMode` | `"onChange" \| "onBlur" \| "onSubmit"`         | When to trigger validation     | `"onBlur"` |
+
+### Form Components
+
+#### Form
+
+Wrapper component that handles form submission:
+
+```tsx
+<Form form={form} className="space-y-4">
+  {/* Form fields */}
+</Form>
+```
+
+#### FormField
+
+Connects a field to the form with type-safe field names:
+
+```tsx
+<FormField form={form} name="email" mode="value">
+  {(field) => (
+    {/* Field UI */}
+  )}
+</FormField>
+```
+
+| Parameter | Type                | Description                           | Default   |
+| --------- | ------------------- | ------------------------------------- | --------- |
+| `form`    | `FormApi`           | Form instance from useForm            | -         |
+| `name`    | `string`            | Type-safe field name (e.g., "email")  | -         |
+| `mode`    | `"value" \| "array"` | Field mode (use "array" for arrays)   | `"value"` |
+
+#### FormItem
+
+Container for field components with error state:
+
+```tsx
+<FormItem field={field} form={form}>
+  <FormLabel>Email</FormLabel>
+  <Input {...getInputFieldProps(field)} />
+  <FormDescription>Your email address</FormDescription>
+  <FormMessage />
+</FormItem>
+```
+
+### Field Helpers
+
+Pre-built helpers for common input types:
+
+#### getInputFieldProps
+
+For Input and Textarea components:
+
+```tsx
+<Input {...getInputFieldProps(field)} type="email" />
+<Textarea {...getTextareaFieldProps(field)} rows={4} />
+```
+
+Returns: `{ name, value, onChange, onBlur, "aria-invalid" }`
+
+#### getSelectFieldProps
+
+For Select components:
+
+```tsx
+<Select {...getSelectFieldProps(field)}>
+  <SelectTrigger><SelectValue /></SelectTrigger>
+  <SelectContent>...</SelectContent>
+</Select>
+```
+
+Returns: `{ name, value, onValueChange, "aria-invalid" }`
+
+#### getCheckboxFieldProps
+
+For Checkbox and Switch components:
+
+```tsx
+<Checkbox {...getCheckboxFieldProps(field)} />
+<Switch {...getSwitchFieldProps(field)} />
+```
+
+Returns: `{ name, checked, onCheckedChange, "aria-invalid" }`
+
+#### getRadioGroupFieldProps
+
+For RadioGroup components:
+
+```tsx
+<RadioGroup {...getRadioGroupFieldProps(field)}>
+  <RadioGroupItem value="option1" />
+  <RadioGroupItem value="option2" />
+</RadioGroup>
+```
+
+Returns: `{ name, value, onValueChange, "aria-invalid" }`
+
+### Form State
+
+Access form state through `form.state`:
+
+```tsx
+form.state.isSubmitting // Boolean: Is form currently submitting?
+form.state.canSubmit // Boolean: Can form be submitted?
+form.state.isValid // Boolean: Are all fields valid?
+form.state.isDirty // Boolean: Has form been modified?
+form.state.submissionAttempts // Number: How many times has submit been attempted?
+form.state.values // Object: Current form values
+form.state.errors // Array: Form-level validation errors
+```
+
+### Validation Modes
+
+Choose when validation should trigger:
+
+```tsx
+// Validate on blur (default) - good balance of UX and performance
+const form = useForm({ ..., validationMode: "onBlur" });
+
+// Validate on every change - instant feedback but more expensive
+const form = useForm({ ..., validationMode: "onChange" });
+
+// Validate only on submit - minimal validation until submission
+const form = useForm({ ..., validationMode: "onSubmit" });
+```
+
+## Type Safety
+
+The form component provides full type safety:
+
+```tsx
+const schema = z.object({
+  email: z.string().email(),
+  age: z.number().min(18),
+});
+
+const form = useForm({ schema, ... });
+
+// ✅ Valid - autocomplete works
+<FormField form={form} name="email">
+
+// ✅ Valid - autocomplete works
+<FormField form={form} name="age">
+
+// ❌ TypeScript error - field doesn't exist
+<FormField form={form} name="invalid">
+
+// ✅ Valid - nested paths work
+const nestedSchema = z.object({
+  user: z.object({ email: z.string() })
+});
+<FormField form={form} name="user.email">
+
+// ✅ Valid - array syntax works
+const arraySchema = z.object({
+  users: z.array(z.object({ email: z.string() }))
+});
+<FormField form={form} name="users[0].email">
+```
+
+## Best Practices
+
+### 1. Use validation mode wisely
+
+```tsx
+// For most forms, onBlur provides the best UX
+const form = useForm({ validationMode: "onBlur", ... });
+
+// For search/filter forms, onChange provides instant feedback
+const searchForm = useForm({ validationMode: "onChange", ... });
+```
+
+### 2. Handle loading states
+
+```tsx
+<Button type="submit" disabled={form.state.isSubmitting}>
+  {form.state.isSubmitting ? "Saving..." : "Save"}
+</Button>
+```
+
+### 3. Provide helpful error messages
+
+```tsx
+const schema = z.object({
+  email: z
+    .string()
+    .min(1, "Email is required")
+    .email("Please enter a valid email address"),
+  password: z
+    .string()
+    .min(8, "Password must be at least 8 characters")
+    .regex(/[A-Z]/, "Password must contain at least one uppercase letter"),
+});
+```
+
+### 4. Use FormDescription for hints
+
+```tsx
+<FormItem field={field} form={form}>
+  <FormLabel>Email</FormLabel>
+  <Input {...getInputFieldProps(field)} />
+  <FormDescription>
+    We'll never share your email with anyone
+  </FormDescription>
+  <FormMessage />
+</FormItem>
+```
+
+### 5. Reset forms after submission
+
+```tsx
+onSubmit: async (values) => {
+  await saveData(values);
+  form.reset(); // Reset to default values
+}
+```
+
+## Troubleshooting
+
+### Validation not triggering
+
+- Check that you've set the correct `validationMode`
+- Ensure the field has been touched (blurred at least once)
+- Verify that `form.state.submissionAttempts > 0` for submit validation
+
+### Type errors with field names
+
+- Make sure the field name matches your schema exactly
+- Use dot notation for nested objects: `"user.email"`
+- Use bracket notation for arrays: `"users[0].email"`
+
+### Array fields not updating
+
+- Make sure to use `mode="array"` on the FormField
+- Use `field.pushValue?.()` and `field.removeValue?.()` for array operations
+- Always provide unique keys when mapping over array items
+
+## Examples
+
+For complete working examples, check out:
+
+- [Basic Form Example](/Users/melvynx/Developer/indie/nowts/app/demo/tanstack-form/page.tsx) - Simple newsletter form
+- [All Fields Example](/Users/melvynx/Developer/indie/nowts/app/demo/tanstack-form-fields/page.tsx) - All input types
+- [Array Fields Example](/Users/melvynx/Developer/indie/nowts/app/demo/tanstack-form-array/page.tsx) - Dynamic arrays with nested objects

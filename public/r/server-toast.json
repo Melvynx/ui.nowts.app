@@ -5,7 +5,9 @@
   "title": "Server Toast",
   "description": "A library for server-side toast notifications.",
   "dependencies": [],
-  "registryDependencies": ["sonner"],
+  "registryDependencies": [
+    "sonner"
+  ],
   "files": [
     {
       "path": "registry/nowts/blocks/server-toast/server-toast.type.ts",
@@ -15,7 +17,7 @@
     },
     {
       "path": "registry/nowts/blocks/server-toast/server-toast.ts",
-      "content": "import { cookies } from \"next/headers\";\nimport type { ServerToastEnum } from \"./server-toast.type\";\n\nexport async function serverToast(\n  message: string,\n  type: ServerToastEnum = \"info\"\n) {\n  const cookieStore = await cookies();\n  const id = crypto.randomUUID();\n  cookieStore.set(`toast-${id}`, JSON.stringify({ message, type }), {\n    path: \"/\",\n    maxAge: 60 * 60 * 24, // 1 day\n  });\n}\n",
+      "content": "import { cookies } from \"next/headers\";\nimport type { ServerToastEnum } from \"./server-toast.type\";\n\nexport async function serverToast(\n  message: string,\n  type: ServerToastEnum = \"info\",\n) {\n  const cookieStore = await cookies();\n  const id = crypto.randomUUID();\n  cookieStore.set(`toast-${id}`, JSON.stringify({ message, type }), {\n    path: \"/\",\n    maxAge: 60 * 60 * 24, // 1 day\n  });\n}\n",
       "type": "registry:lib",
       "target": "lib/server-toast/server-toast.ts"
     },
@@ -27,7 +29,7 @@
     },
     {
       "path": "registry/nowts/blocks/server-toast/server-toast.client.tsx",
-      "content": "\"use client\";\n\nimport { startTransition, useEffect, useOptimistic, useState } from \"react\";\nimport { toast as sonnerToast } from \"sonner\";\nimport type { ServerToastType } from \"./server-toast.type\";\n\ntype Toast = {\n  id: string;\n  dismiss: () => Promise<void>;\n} & ServerToastType;\n\n// Source : https://buildui.com/posts/toast-messages-in-react-server-components\nexport function ClientToasts({ toasts }: { toasts: Toast[] }) {\n  const [optimisticToasts, remove] = useOptimistic(toasts, (current, id) =>\n    current.filter((toast) => toast.id !== id)\n  );\n\n  const localToasts = optimisticToasts.map((toast) => ({\n    ...toast,\n    dismiss: async () => {\n      remove(toast.id);\n      await toast.dismiss();\n    },\n  }));\n\n  const [sentToSonner, setSentToSonner] = useState<string[]>([]);\n\n  useEffect(() => {\n    localToasts\n      .filter((toast) => !sentToSonner.includes(toast.id))\n      .forEach((toast) => {\n        setSentToSonner((prev) => [...prev, toast.id]);\n        sonnerToast(toast.message, {\n          id: toast.id,\n          // @ts-expect-error - Sonner API currently HAVE a `type` property but it's not typed.\n          type: toast.type,\n          onDismiss: () => startTransition(toast.dismiss),\n          onAutoClose: () => startTransition(toast.dismiss),\n        });\n      });\n  }, [localToasts, sentToSonner]);\n\n  return null;\n}\n",
+      "content": "\"use client\";\n\nimport { startTransition, useEffect, useOptimistic, useState } from \"react\";\nimport { toast as sonnerToast } from \"sonner\";\nimport type { ServerToastType } from \"./server-toast.type\";\n\ntype Toast = {\n  id: string;\n  dismiss: () => Promise<void>;\n} & ServerToastType;\n\n// Source : https://buildui.com/posts/toast-messages-in-react-server-components\nexport function ClientToasts({ toasts }: { toasts: Toast[] }) {\n  const [optimisticToasts, remove] = useOptimistic(toasts, (current, id) =>\n    current.filter((toast) => toast.id !== id),\n  );\n\n  const localToasts = optimisticToasts.map((toast) => ({\n    ...toast,\n    dismiss: async () => {\n      remove(toast.id);\n      await toast.dismiss();\n    },\n  }));\n\n  const [sentToSonner, setSentToSonner] = useState<string[]>([]);\n\n  useEffect(() => {\n    localToasts\n      .filter((toast) => !sentToSonner.includes(toast.id))\n      .forEach((toast) => {\n        setSentToSonner((prev) => [...prev, toast.id]);\n        sonnerToast(toast.message, {\n          id: toast.id,\n          // @ts-expect-error - Sonner API currently HAVE a `type` property but it's not typed.\n          type: toast.type,\n          onDismiss: () => startTransition(toast.dismiss),\n          onAutoClose: () => startTransition(toast.dismiss),\n        });\n      });\n  }, [localToasts, sentToSonner]);\n\n  return null;\n}\n",
       "type": "registry:lib",
       "target": "lib/server-toast/server-toast.client.tsx"
     }

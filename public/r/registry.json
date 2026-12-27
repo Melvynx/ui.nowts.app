@@ -308,6 +308,21 @@
           "type": "registry:component"
         }
       ]
+    },
+    {
+      "name": "tanstack-form",
+      "type": "registry:component",
+      "title": "TanStack Form",
+      "description": "A complete form management solution using TanStack Form with Zod validation, supporting all input types including arrays and nested objects.",
+      "registryDependencies": ["label"],
+      "dependencies": ["@tanstack/react-form", "zod"],
+      "docs": "This component provides type-safe forms with Zod schema validation. It includes helpers for all input types (Input, Textarea, Select, Checkbox, RadioGroup, Switch) and advanced features like array fields and nested objects.",
+      "files": [
+        {
+          "path": "registry/nowts/components/tanstack-form.tsx",
+          "type": "registry:component"
+        }
+      ]
     }
   ]
 }
